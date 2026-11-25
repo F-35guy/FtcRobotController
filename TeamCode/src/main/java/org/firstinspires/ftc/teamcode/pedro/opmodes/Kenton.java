@@ -18,11 +18,11 @@ public class Kenton extends OpMode {
     private static final double CYCLE_PAUSE_TIME = .25;
 
     // Shooter power: 52.5% (motor power range is -1.0 to 1.0)
-    double SHOOTER_POWER = 0.465;
+    double SHOOTER_POWER = 0.40;
 
     // RPM shooter settings (goBILDA 6000 RPM 1:1 motor)
     private static final double MAX_MOTOR_RPM = 6000.0;
-    private static final double RPM_TOLERANCE_PERCENT = 0.025; // 2.5% up or down (5% total window)
+    private static final double RPM_TOLERANCE_PERCENT = 0.035; // 3.5% up or down (7% total window)
 
     // Button states
     boolean lastA = false;
@@ -137,20 +137,21 @@ public class Kenton extends OpMode {
         }
 
         // RPM-Based Feeding: Left Bumper held
-        // Only opens blocker and feeds if actual RPM is within ±2.5% of target RPM
+        // Blocker STAYS UP (0.26) continuously as long as Left Bumper is held while RPM shooter is ON.
+        // Transfer motor only runs when actual RPM is within target tolerance range.
         if (rpmFeed) {
-            double lowerBound = targetRPM * (1.0 - RPM_TOLERANCE_PERCENT);
-            double upperBound = targetRPM * (1.0 + RPM_TOLERANCE_PERCENT);
-            boolean inRpmRange = (actualRPM >= lowerBound && actualRPM <= upperBound);
+            if (rpmShooterOn) {
+                blockerPosition = 0.26; // Blocker stays up continuously while Left Bumper is held
 
-            if (rpmShooterOn && inRpmRange) {
-                blockerPosition = 0.26;
-                double cycleDuration = CYCLE_RUN_TIME + CYCLE_PAUSE_TIME;
-                double elapsed = transferTimer.seconds();
-                double phase = elapsed % cycleDuration;
-                if (phase < CYCLE_RUN_TIME) {
-                    transferPower = 0.25;
-                    intakePower = 0.10;
+                double lowerBound = targetRPM * (1.0 - RPM_TOLERANCE_PERCENT);
+                double upperBound = targetRPM * (1.0 + RPM_TOLERANCE_PERCENT);
+                boolean inRpmRange = (actualRPM >= lowerBound && actualRPM <= upperBound);
+
+                if (inRpmRange) {
+
+                        transferPower = 0.35;
+                        intakePower = 0.10;
+
                 }
             }
         }
@@ -169,7 +170,7 @@ public class Kenton extends OpMode {
             }
         }
         // Intake controls: transfer system stays off.
-        else if (gamepad1.a || strength > 0.1) {
+        else if (gamepad1.a || (strength > 0.1 || gamepad1.right_trigger > 0.1)) {
             intakePower = 1.0;
         }
         // Reverse intake: transfer system stays off.
@@ -198,7 +199,7 @@ public class Kenton extends OpMode {
         double lowerBound = targetRPM * (1.0 - RPM_TOLERANCE_PERCENT);
         double upperBound = targetRPM * (1.0 + RPM_TOLERANCE_PERCENT);
         boolean inRange = (actualRPM >= lowerBound && actualRPM <= upperBound);
-        telemetry.addData("RPM in Range (±2.5%)", inRange ? "YES" : "NO");
+        telemetry.addData("RPM in Range (±3.5%)", inRange ? "YES" : "NO");
 
         if ((feed && shooterOn) || (rpmFeed && rpmShooterOn && inRange)) {
             double elapsed = transferTimer.seconds();
