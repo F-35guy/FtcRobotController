@@ -13,7 +13,7 @@ public class Kenton extends OpMode {
     kentProgBoard board = new kentProgBoard();
     private final ElapsedTime transferTimer = new ElapsedTime();
 
-    // Transfer cycle timing (in seconds)
+    // Transfer cycle timing (in seconds) - used strictly for power-based feeding
     private static final double CYCLE_RUN_TIME = 1;
     private static final double CYCLE_PAUSE_TIME = .25;
 
@@ -132,13 +132,13 @@ public class Kenton extends OpMode {
         double transferPower = 0.0;
         double blockerPosition = 0.0;
 
-        if (!feed && !rpmFeed) {
+        if (!feed) {
             transferTimer.reset();
         }
 
         // RPM-Based Feeding: Left Bumper held
-        // Blocker STAYS UP (0.26) continuously as long as Left Bumper is held while RPM shooter is ON.
-        // Transfer motor only runs when actual RPM is within target tolerance range.
+        // Blocker STAYS UP (0.26) continuously while Left Bumper is held and RPM shooter is ON.
+        // Transfer motor feeds continuously (no cycle timer) whenever actual RPM is in tolerance range.
         if (rpmFeed) {
             if (rpmShooterOn) {
                 blockerPosition = 0.26; // Blocker stays up continuously while Left Bumper is held
@@ -148,14 +148,12 @@ public class Kenton extends OpMode {
                 boolean inRpmRange = (actualRPM >= lowerBound && actualRPM <= upperBound);
 
                 if (inRpmRange) {
-
-                        transferPower = 0.35;
-                        intakePower = 0.10;
-
+                    transferPower = 0.35;
+                    intakePower = 0.10;
                 }
             }
         }
-        // Power-Based Feeding: Right Bumper or X held
+        // Power-Based Feeding: Right Bumper or X held (uses cycle timer)
         else if (feed) {
             double cycleDuration = CYCLE_RUN_TIME + CYCLE_PAUSE_TIME;
             double elapsed = transferTimer.seconds();
@@ -176,6 +174,9 @@ public class Kenton extends OpMode {
         // Reverse intake: transfer system stays off.
         else if (reverseIntake > 0.1) {
             intakePower = -0.6;
+        }
+        else if (gamepad2.dpad_left) {
+            transferPower = 0.25;
         }
 
         board.intake(intakePower);
@@ -201,12 +202,14 @@ public class Kenton extends OpMode {
         boolean inRange = (actualRPM >= lowerBound && actualRPM <= upperBound);
         telemetry.addData("RPM in Range (±3.5%)", inRange ? "YES" : "NO");
 
-        if ((feed && shooterOn) || (rpmFeed && rpmShooterOn && inRange)) {
+        if (feed && shooterOn) {
             double elapsed = transferTimer.seconds();
             double cycleDuration = CYCLE_RUN_TIME + CYCLE_PAUSE_TIME;
             int currentCycle = (int) (elapsed / cycleDuration) + 1;
             boolean isRunning = (elapsed % cycleDuration) < CYCLE_RUN_TIME;
-            telemetry.addData("Transfer State", "Cycle " + currentCycle + " (" + (isRunning ? "RUN" : "PAUSE") + ")");
+            telemetry.addData("Transfer State", "Power Cycle " + currentCycle + " (" + (isRunning ? "RUN" : "PAUSE") + ")");
+        } else if (rpmFeed && rpmShooterOn) {
+            telemetry.addData("Transfer State", inRange ? "FEEDING (RPM IN RANGE)" : "WAITING FOR RPM");
         } else {
             telemetry.addData("Transfer State", "IDLE");
         }

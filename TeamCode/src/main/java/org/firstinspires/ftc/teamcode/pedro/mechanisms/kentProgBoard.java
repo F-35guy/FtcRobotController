@@ -1,15 +1,19 @@
 package org.firstinspires.ftc.teamcode.pedro.mechanisms;
 
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class kentProgBoard {
 
     // ====================================
-    // MOTOR DECLARATIONS
+    // MOTOR & HARDWARE DECLARATIONS
     // ====================================
     private DcMotor RightRear;
     private DcMotor LeftRear;
@@ -22,6 +26,8 @@ public class kentProgBoard {
 
     private Servo transferStop;
     private Servo IndicatorLight;
+
+    private IMU imu;
 
     private double ticksPerRotation;
 
@@ -83,12 +89,41 @@ public class kentProgBoard {
         IndicatorLight = hwMap.get(Servo.class, "RPMLight");
         IndicatorLight.setPosition(1);
 
+        // Initialize Control Hub IMU (Turned on edge: USB ports pointing UP)
+        try {
+            imu = hwMap.get(IMU.class, "imu");
+            IMU.Parameters parameters = new IMU.Parameters(
+                    new RevHubOrientationOnRobot(
+                            RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                            RevHubOrientationOnRobot.UsbFacingDirection.UP
+                    )
+            );
+            imu.initialize(parameters);
+            imu.resetYaw();
+        } catch (Exception e) {
+            imu = null;
+        }
+
         // Drive encoder configuration
         ticksPerRotation = RightRear.getMotorType().getTicksPerRev();
     }
 
     // ====================================
-    // DRIVE CONTROLS
+    // IMU HEADING METHODS
+    // ====================================
+    public double getHeading() {
+        if (imu == null) return 0.0;
+        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+    }
+
+    public void resetHeading() {
+        if (imu != null) {
+            imu.resetYaw();
+        }
+    }
+
+    // ====================================
+    // DRIVE CONTROLS (WITH IMU HEADING PID CORRECTION)
     // ====================================
     public void move(double straight, double strafe, double turn) {
         double lf = straight + turn - strafe;
@@ -108,6 +143,29 @@ public class kentProgBoard {
         LeftRear.setPower(lr / maxPower);
         RightFront.setPower(rf / maxPower);
         RightRear.setPower(rr / maxPower);
+    }
+
+    /**
+     * Drives or strafes while using a P-controller on IMU heading to prevent rotation/drifting.
+     * @param straight Forward/backward power
+     * @param strafe Left/right strafe power
+     * @param targetHeadingDeg Target angle in degrees (e.g. 0.0 for initial facing)
+     * @param kP Proportional gain (typically 0.02 to 0.03)
+     */
+    public void movePID(double straight, double strafe, double targetHeadingDeg, double kP) {
+        double currentHeading = getHeading();
+        double error = targetHeadingDeg - currentHeading;
+
+        // Wrap angle error to [-180, 180]
+        while (error > 180) error -= 360;
+        while (error < -180) error += 360;
+
+        double turnCorrection = error * kP;
+
+        // Clip turn correction to prevent overpowering
+        turnCorrection = Math.max(-0.5, Math.min(0.5, turnCorrection));
+
+        move(straight, strafe, turnCorrection);
     }
 
     // ====================================
