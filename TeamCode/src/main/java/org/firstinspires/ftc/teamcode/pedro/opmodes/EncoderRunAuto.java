@@ -167,7 +167,7 @@ public class EncoderRunAuto extends LinearOpMode {
 
             moveInchesPID(-0.5, 0.0, 0.0, 12.0, 0.02, 1.2);
             moveInchesPID(0.0, 0.5, 0.0, 24, 0.02, 3.0);
-            moveInchesPID(-0.8, 0.0, 0.0, 108, 0.02, 3.5);
+            moveInchesPID(-0.5, 0.0, 0.0, 108, 0.02, 3.5);
             moveInchesPID(0.0, 0.5, 0.0, 16, 0.02, 1.5);
 
             telemetry.addData("Status", "Finished");
