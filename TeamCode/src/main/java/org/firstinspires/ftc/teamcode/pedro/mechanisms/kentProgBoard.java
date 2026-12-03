@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
@@ -35,6 +36,9 @@ public class kentProgBoard {
     // Encoder resolution: 28 ticks per revolution
     private static final double SHOOTER_TICKS_PER_REV = 28.0;
     public static final double MAX_MOTOR_RPM = 6000.0;
+
+    // Optimized PIDF coefficients for fast RPM recovery when cycling pollen balls
+    private static final PIDFCoefficients SHOOTER_PIDF = new PIDFCoefficients(15.0, 0.2, 0.0, 11.5);
 
     // ====================================
     // HARDWARE INITIALIZATION
@@ -70,10 +74,11 @@ public class kentProgBoard {
         transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        // Shooter motor - encoder RPM control
+        // Shooter motor - tuned encoder PIDF RPM control
         shooter = hwMap.get(DcMotorEx.class, "shooter");
         shooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, SHOOTER_PIDF);
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooter.setVelocity(0);
 
