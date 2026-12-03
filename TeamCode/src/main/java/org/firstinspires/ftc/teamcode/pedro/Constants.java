@@ -22,7 +22,6 @@ public class Constants {
             // Configure Mecanum Drivetrain motor names and required directions
             MecanumConfig mecanumConfig = new MecanumConfig(c -> {
                 c.frontLeftName.set("leftFront");
-                c.frontRightName.set("rightRight");
                 c.frontRightName.set("rightFront");
                 c.backLeftName.set("leftRear");
                 c.backRightName.set("rightRear");
@@ -40,13 +39,13 @@ public class Constants {
                 c.imuName.set("imu");
                 c.xPodOffset.set(0.0);
                 c.yPodOffset.set(0.0);
-                c.forwardTicksToInches.set(0.005); // Estimated ticks-to-inches (can be tuned later with TwoWheelTuner)
-                c.strafeTicksToInches.set(0.005);  // Estimated ticks-to-inches (can be tuned later with TwoWheelTuner)
+                c.forwardTicksToInches.set(0.005); // Estimated ticks-to-inches
+                c.strafeTicksToInches.set(0.005);  // Estimated ticks-to-inches
                 c.xPodDirection.set(Encoder.FORWARD);
                 c.yPodDirection.set(Encoder.FORWARD);
                 c.imu.set(new RevHubIMU(new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.BACKWARD
+                        RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                        RevHubOrientationOnRobot.UsbFacingDirection.UP
                 )));
             });
 

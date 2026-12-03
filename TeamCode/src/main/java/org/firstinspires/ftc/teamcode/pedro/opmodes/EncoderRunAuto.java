@@ -104,11 +104,11 @@ public class EncoderRunAuto extends LinearOpMode {
 
             // Drive/strafe with intake running
             board.intake(0.45);
-            moveInchesPID(-0.8, 0.2, 90.0, 50, 0.02, 2.5);
+            moveInchesPID(-0.8, 0.2, 90.0, 50.0, 0.02, 4.0);
 
             // Reverse drive back
             board.intake(0.15);
-            moveInchesPID(0.8, -0.2, 90.0, 50, 0.02, 2.5);
+            moveInchesPID(0.8, -0.2, 90.0, 50.0, 0.02, 4.0);
             board.intake(0);
 
             // Turn back to 0° heading (Trimmed timeout to 1.0s)
@@ -166,9 +166,9 @@ public class EncoderRunAuto extends LinearOpMode {
             telemetry.update();
 
             moveInchesPID(-0.5, 0.0, 0.0, 12.0, 0.02, 1.2);
-            moveInchesPID(0.0, 0.5, 0.0, 24, 0.02, 3.0);
-            moveInchesPID(-0.5, 0.0, 0.0, 108, 0.02, 3.5);
-            moveInchesPID(0.0, 0.5, 0.0, 16, 0.02, 1.5);
+            moveInchesPID(0.0, 0.5, 0.0, 24.0, 0.02, 3.0);
+            moveInchesPID(-0.5, 0.0, 0.0, 108.0, 0.02, 8.5); // Extended timeout to 8.5s for 108-inch long drive!
+            moveInchesPID(0.0, 0.5, 0.0, 16.0, 0.02, 1.5);
 
             telemetry.addData("Status", "Finished");
             telemetry.update();
