@@ -83,7 +83,7 @@ public class EncoderRunAuto extends LinearOpMode {
             board.intake(0);
 
             // Move 7.0 inches backward (-0.5 power) holding 0.0° heading
-            moveInchesPID(-0.5, 0.0, 0.0, 7.0, 0.02, 1.5);
+            moveInchesPID(-0.5, 0.0, 0.0, 8.0, 0.02, 1.5);
 
             // 6. Turn Left to 90° using IMU (Trimmed timeout to 1.2s)
             telemetry.addData("Status", "Turning Left (Target 90°)");
@@ -104,11 +104,11 @@ public class EncoderRunAuto extends LinearOpMode {
 
             // Drive/strafe with intake running
             board.intake(0.45);
-            moveInchesPID(-0.8, 0.2, 90.0, 35.5, 0.02, 2.5);
+            moveInchesPID(-0.8, 0.2, 90.0, 50, 0.02, 2.5);
 
             // Reverse drive back
             board.intake(0.15);
-            moveInchesPID(0.5, -0.2, 90.0, 33.2, 0.02, 2.5);
+            moveInchesPID(0.8, -0.2, 90.0, 50, 0.02, 2.5);
             board.intake(0);
 
             // Turn back to 0° heading (Trimmed timeout to 1.0s)
@@ -165,10 +165,10 @@ public class EncoderRunAuto extends LinearOpMode {
             telemetry.addData("Status", "Parking (Encoder Movements)");
             telemetry.update();
 
-            moveInchesPID(-0.5, 0.0, 0.0, 7.0, 0.02, 1.2);
-            moveInchesPID(0.0, 0.5, 0.0, 47.5, 0.02, 3.0);
-            moveInchesPID(-0.8, 0.0, 0.0, 59.3, 0.02, 3.5);
-            moveInchesPID(0.0, 0.5, 0.0, 17.8, 0.02, 1.5);
+            moveInchesPID(-0.5, 0.0, 0.0, 12.0, 0.02, 1.2);
+            moveInchesPID(0.0, 0.5, 0.0, 24, 0.02, 3.0);
+            moveInchesPID(-0.8, 0.0, 0.0, 108, 0.02, 3.5);
+            moveInchesPID(0.0, 0.5, 0.0, 16, 0.02, 1.5);
 
             telemetry.addData("Status", "Finished");
             telemetry.update();
