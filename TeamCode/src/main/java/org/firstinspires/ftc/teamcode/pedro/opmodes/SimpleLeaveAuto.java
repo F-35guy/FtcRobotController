@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.mechanisms.kentProgBoard;
 
-@Autonomous(name = "Simple Leave Auto", group = "Autonomous")
+@Autonomous(name = "2-Cycle", group = "Autonomous")
 public class SimpleLeaveAuto extends LinearOpMode {
     kentProgBoard board = new kentProgBoard();
 

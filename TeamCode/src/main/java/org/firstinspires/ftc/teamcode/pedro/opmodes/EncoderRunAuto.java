@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.pedro.mechanisms.kentProgBoard;
 
 import java.util.Locale;
 
-@Autonomous(name = "Encoder Run Auto", group = "Autonomous")
+@Autonomous(name = "Pinpoint 2 cycle park", group = "Autonomous")
 public class EncoderRunAuto extends LinearOpMode {
 
     kentProgBoard board = new kentProgBoard();
