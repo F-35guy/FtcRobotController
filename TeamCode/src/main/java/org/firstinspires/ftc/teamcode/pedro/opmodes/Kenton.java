@@ -23,8 +23,8 @@ public class Kenton extends OpMode {
     private static final double CYCLE_RUN_TIME = 1.0;
     private static final double CYCLE_PAUSE_TIME = 0.25;
 
-    // Shooter Target Power: 40.0% (0.40 * 6000 RPM = 2400 RPM)
-    double SHOOTER_POWER = 0.40;
+    // Shooter Target Power: 37.5% (0.375 * 6000 RPM = 2250 RPM)
+    double SHOOTER_POWER = 0.375;
 
     // RPM shooter settings (goBILDA 6000 RPM 1:1 motor)
     private static final double MAX_MOTOR_RPM = 6000.0;
@@ -126,8 +126,7 @@ public class Kenton extends OpMode {
         double strength = gamepad2.right_trigger;
         double reverseIntake = gamepad2.left_trigger;
 
-        boolean feed = gamepad2.right_bumper || gamepad2.x;
-        boolean rpmFeed = gamepad2.left_bumper;
+        boolean feed = gamepad2.right_bumper || gamepad2.x || gamepad2.left_bumper;
 
         double intakePower = 0.0;
         double transferPower = 0.0;
@@ -137,32 +136,17 @@ public class Kenton extends OpMode {
             transferTimer.reset();
         }
 
-        // RPM-Based Feeding: Left Bumper held
-        // Blocker STAYS UP (0.26) continuously while Left Bumper is held and RPM shooter is ON.
-        // Feeds instantly as long as actual RPM is >= 96.5% of target RPM
+        // Check if shooter is ready (>= 92% of target RPM in RPM mode, or always ready in Power mode)
         double minRpmThreshold = targetRPM * (1.0 - RPM_TOLERANCE_PERCENT);
-        boolean readyToShoot = (actualRPM >= minRpmThreshold);
+        boolean readyToShoot = (!rpmShooterOn) || (actualRPM >= minRpmThreshold);
 
-        if (rpmFeed && rpmShooterOn) {
-            blockerPosition = 0.26; // Blocker stays open continuously
+        // Feeding: Bumper or X held while either shooter mode is ON
+        if (feed && isShooterActive) {
+            blockerPosition = 0.26; // Open blocker immediately when feed button is held
 
             if (readyToShoot) {
-                transferPower = 0.35;
-                intakePower = 0.10;
-            }
-        }
-        // Power-Based Feeding: Right Bumper or X held (uses 1.25s cycle timer)
-        else if (feed) {
-            double cycleDuration = CYCLE_RUN_TIME + CYCLE_PAUSE_TIME;
-            double elapsed = transferTimer.seconds();
-
-            if (shooterOn) {
-                blockerPosition = 0.26;
-                double phase = elapsed % cycleDuration;
-                if (phase < CYCLE_RUN_TIME) {
-                    transferPower = 0.25;
-                    intakePower = 0.10;
-                }
+                transferPower = 0.45; // Fast crisp transfer feed
+                intakePower = 0.20;
             }
         }
         // Intake controls: Gamepad 1 A or Gamepad 2 Triggers
@@ -175,7 +159,7 @@ public class Kenton extends OpMode {
         }
         // Manual transfer override: Gamepad 2 D-Pad Left
         else if (gamepad2.dpad_left) {
-            transferPower = 0.25;
+            transferPower = 0.35;
         }
 
         board.intake(intakePower);
@@ -191,15 +175,9 @@ public class Kenton extends OpMode {
         telemetry.addData("RPM Shooter (D-Pad Down)", rpmShooterOn ? "ON" : "OFF");
         telemetry.addData("Target RPM", targetRPM);
         telemetry.addData("Actual Shooter RPM", String.format(Locale.US, "%.0f RPM", actualRPM));
-        telemetry.addData("Shooter Ready (>= 96.5%)", readyToShoot ? "YES - INSTANT FEED" : "NO - SPINNING UP");
+        telemetry.addData("Shooter Ready (>= 92%)", readyToShoot ? "YES - INSTANT FEED" : "NO - SPINNING UP");
 
-        if (feed && shooterOn) {
-            double elapsed = transferTimer.seconds();
-            double cycleDuration = CYCLE_RUN_TIME + CYCLE_PAUSE_TIME;
-            int currentCycle = (int) (elapsed / cycleDuration) + 1;
-            boolean isRunning = (elapsed % cycleDuration) < CYCLE_RUN_TIME;
-            telemetry.addData("Transfer State", "Power Cycle " + currentCycle + " (" + (isRunning ? "RUN" : "PAUSE") + ")");
-        } else if (rpmFeed && rpmShooterOn) {
+        if (feed && isShooterActive) {
             telemetry.addData("Transfer State", readyToShoot ? "FEEDING (INSTANT)" : "WAITING FOR RPM");
         } else {
             telemetry.addData("Transfer State", "IDLE");

@@ -30,12 +30,12 @@ public class kentProgBoard {
 
     private IMU imu;
 
-    private double ticksPerRotation;
-
-    // goBILDA 6000 RPM 1:1 motor
-    // Encoder resolution: 28 ticks per revolution
+    // goBILDA 6000 RPM 1:1 shooter motor (28.0 ticks per revolution)
     private static final double SHOOTER_TICKS_PER_REV = 28.0;
     public static final double MAX_MOTOR_RPM = 6000.0;
+
+    // goBILDA 435 RPM 13.7:1 drive motor (383.6 ticks per revolution of output shaft)
+    public static final double DRIVE_TICKS_PER_REV = 383.6;
 
     // Optimized PIDF coefficients for fast RPM recovery when cycling pollen balls
     private static final PIDFCoefficients SHOOTER_PIDF = new PIDFCoefficients(15.0, 0.2, 0.0, 11.5);
@@ -108,9 +108,6 @@ public class kentProgBoard {
         } catch (Exception e) {
             imu = null;
         }
-
-        // Drive encoder configuration
-        ticksPerRotation = RightRear.getMotorType().getTicksPerRev();
     }
 
     // ====================================
@@ -263,9 +260,6 @@ public class kentProgBoard {
     // DRIVE ENCODER ROTATIONS
     // ====================================
     public double getMotorRotations() {
-        if (ticksPerRotation == 0) {
-            return 0;
-        }
-        return RightRear.getCurrentPosition() / ticksPerRotation;
+        return RightRear.getCurrentPosition() / DRIVE_TICKS_PER_REV;
     }
 }

@@ -13,8 +13,8 @@ public class EncoderRunAuto extends LinearOpMode {
 
     kentProgBoard board = new kentProgBoard();
 
-    // Set shooter power to match TeleOp (0.383)
-    private static final double AUTO_SHOOTER_POWER = 0.383;
+    // Set shooter power to match TeleOp (0.385)
+    private static final double AUTO_SHOOTER_POWER = 0.386;
 
     // Drive Wheel Diameter (96mm goBILDA mecanum wheels)
     private static final double WHEEL_DIAMETER_MM = 96.0;
@@ -38,9 +38,9 @@ public class EncoderRunAuto extends LinearOpMode {
             // 1. Command shooter to spin up matching target RPM
             board.shootPercentageRPM(AUTO_SHOOTER_POWER);
 
-            // 2. Wait until flywheel reaches at least 95% of target RPM (Tuned PIDF reaches in ~0.4s)
+            // 2. Wait until flywheel reaches at least 95% of target RPM
             ElapsedTime timer = new ElapsedTime();
-            while (opModeIsActive() && board.getShooterRPM() < (targetRPM * 0.95) && timer.seconds() < 1.5) {
+            while (opModeIsActive() && board.getShooterRPM() < (targetRPM * 0.95) && timer.seconds() < 1.3) {
                 telemetry.addData("Target RPM", targetRPM);
                 telemetry.addData("Actual RPM", board.getShooterRPM());
                 telemetry.addData("Heading", board.getHeading());
@@ -48,22 +48,25 @@ public class EncoderRunAuto extends LinearOpMode {
                 sleep(15);
             }
 
-            // 3. Trimmed Shot 1: Open blocker and run transfer for 1.6s (cycles all pollen balls)
+            // 3. Firing Shot 1: Open blocker and run transfer with micro-delay between shots
             telemetry.addData("Status", "Firing Shot 1");
             telemetry.update();
             board.transferBlock(0.26);
 
             ElapsedTime fireTimer = new ElapsedTime();
-            while (opModeIsActive() && fireTimer.seconds() < 1.6) {
+            while (opModeIsActive() && fireTimer.seconds() < 5.1) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.35); // Smooth continuous transfer power
+                    board.transfer(0.50); // Feed ball
                     board.intake(0.10);
+                    sleep(200);           // Run feed impulse
+                    board.transfer(0);    // Micro-delay between shots
+                    sleep(100);           // Barely 100ms pause between balls
                 } else {
-                    board.transfer(0);    // Only pause if severely bogged down
+                    board.transfer(0);    // Pause if bogged down
                     board.intake(0);
+                    sleep(15);
                 }
-                sleep(15);
             }
 
             // 4. Stop shooter and transfer completely
@@ -82,51 +85,55 @@ public class EncoderRunAuto extends LinearOpMode {
             telemetry.update();
             board.intake(0);
 
-            // Move 7.0 inches backward (-0.5 power) holding 0.0° heading
+            // Move 8.0 inches backward (-0.5 power) holding 0.0° heading
             moveInchesPID(-0.5, 0.0, 0.0, 8.0, 0.02, 1.5);
 
-            // 6. Turn Left to 90° using IMU (Trimmed timeout to 1.2s)
+            // 6. Turn Left to 90° using IMU
             telemetry.addData("Status", "Turning Left (Target 90°)");
             telemetry.update();
 
             ElapsedTime turnTimer = new ElapsedTime();
-            while (opModeIsActive() && turnTimer.milliseconds() < 1200) {
+            while (opModeIsActive() && turnTimer.milliseconds() < 1600) {
                 board.movePID(0.0, 0, 90.0, 0.03);
                 telemetry.addData("Heading", board.getHeading());
                 telemetry.update();
             }
             board.move(0, 0, 0); // Stop turn
-            sleep(200);          // Settle momentum
+            sleep(500);          // Settle momentum
 
             // 7. Align / Strafe sideways holding 90.0° using Encoders
             telemetry.addData("Status", "Aligning / Strafing (Encoder Locked)");
             telemetry.update();
 
-            // Drive/strafe with intake running
-            board.intake(0.45);
-            moveInchesPID(-0.8, 0.2, 90.0, 50.0, 0.02, 4.0);
+            // 8. Drive forward with intake running holding 90.0° using Encoders
+            telemetry.addData("Status", "Driving & Intaking (Encoder Locked)");
+            telemetry.update();
 
-            // Reverse drive back
+            // Drive 50 inches with intake running at 0.45 power
+            board.intake(0.45);
+            moveInchesPID(-0.65, 0.35, 90.0, 65.0, 0.03, 4.0);
+
+            // Drive reverse 50 inches with intake running at 0.15 power
             board.intake(0.15);
-            moveInchesPID(0.8, -0.2, 90.0, 50.0, 0.02, 4.0);
+            moveInchesPID(0.65, -0.25, 90.0, 62.0, 0.02, 4.0);
             board.intake(0);
 
-            // Turn back to 0° heading (Trimmed timeout to 1.0s)
+            // Turn back to 0° heading
             ElapsedTime turnTimer2 = new ElapsedTime();
-            while (opModeIsActive() && turnTimer2.milliseconds() < 1000) {
+            while (opModeIsActive() && turnTimer2.milliseconds() < 1500) {
                 board.movePID(0, 0, 0.0, 0.02);
                 telemetry.addData("Heading", board.getHeading());
                 telemetry.update();
             }
             board.move(0, 0, 0);
-            sleep(200);
+            sleep(400);
 
-            // Drive forward holding 0.0° heading
+            // Drive 8.2 inches forward holding 0.0° heading
             board.intake(0.10);
-            moveInchesPID(0.5, 0.0, 0.0, 8.2, 0.02, 1.5);
+            moveInchesPID(0.6, 0.0, 0.0, 8.2, 0.02, 1.0);
             board.intake(0);
 
-            // 8. Trimmed Shot 2: Spinup & Firing
+            // 9. Shot 2: Micro-delay between shots
             board.shootPercentageRPM(AUTO_SHOOTER_POWER);
 
             ElapsedTime shootTimer = new ElapsedTime();
@@ -143,16 +150,19 @@ public class EncoderRunAuto extends LinearOpMode {
             board.transferBlock(0.26);
 
             ElapsedTime fireTimer2 = new ElapsedTime();
-            while (opModeIsActive() && fireTimer2.seconds() < 1.6) {
+            while (opModeIsActive() && fireTimer2.seconds() < 5.1) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.35); // Smooth continuous transfer power
+                    board.transfer(0.50); // Feed ball
                     board.intake(0.25);
+                    sleep(200);           // Run feed impulse
+                    board.transfer(0);    // Micro-delay between shots
+                    sleep(100);           // Barely 100ms pause between balls
                 } else {
-                    board.transfer(0);    // Only pause if severely bogged down
+                    board.transfer(0);    // Pause if bogged down
                     board.intake(0);
+                    sleep(15);
                 }
-                sleep(15);
             }
 
             board.transfer(0);
@@ -161,14 +171,18 @@ public class EncoderRunAuto extends LinearOpMode {
             board.resetHeading();
             board.transferBlock(0);
 
-            // 9. Park/Leave Movements using Encoders
+            // 10. Park/Leave Movements using Encoders
             telemetry.addData("Status", "Parking (Encoder Movements)");
             telemetry.update();
 
             moveInchesPID(-0.5, 0.0, 0.0, 12.0, 0.02, 1.2);
-            moveInchesPID(0.0, 0.5, 0.0, 24.0, 0.02, 3.0);
-            moveInchesPID(-0.5, 0.0, 0.0, 108.0, 0.02, 8.5); // Extended timeout to 8.5s for 108-inch long drive!
-            moveInchesPID(0.0, 0.5, 0.0, 16.0, 0.02, 1.5);
+            sleep(200);
+            moveInchesPID(0.0, 0.5, 0.0, 26.0, 0.02, 3.0);
+            sleep(200);
+            moveInchesPID(-0.5, 0.0, 0.0, 45.0, 0.02, 4.25);
+            sleep(200);
+            moveInchesPID(-0.5, 0.3, 0.0, 32.0, 0.02, 4.0);
+            //sleep(200);
 
             telemetry.addData("Status", "Finished");
             telemetry.update();
