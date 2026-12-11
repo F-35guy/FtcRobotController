@@ -24,7 +24,7 @@ public class Kenton extends OpMode {
     private static final double CYCLE_PAUSE_TIME = 0.25;
 
     // Shooter Target Power: 37.5% (0.375 * 6000 RPM = 2250 RPM)
-    double SHOOTER_POWER = 0.375;
+    double SHOOTER_POWER = 0.395;
 
     // RPM shooter settings (goBILDA 6000 RPM 1:1 motor)
     private static final double MAX_MOTOR_RPM = 6000.0;

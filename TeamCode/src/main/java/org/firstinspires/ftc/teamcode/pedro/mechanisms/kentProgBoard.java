@@ -89,7 +89,7 @@ public class kentProgBoard {
 
         // Blocker servo
         transferStop = hwMap.get(Servo.class, "Blocker");
-        transferStop.setPosition(0);
+        transferStop.setPosition(.26);
 
         IndicatorLight = hwMap.get(Servo.class, "RPMLight");
         IndicatorLight.setPosition(1);

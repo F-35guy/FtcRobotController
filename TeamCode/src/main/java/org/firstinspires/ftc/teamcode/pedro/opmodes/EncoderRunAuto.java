@@ -14,7 +14,7 @@ public class EncoderRunAuto extends LinearOpMode {
     kentProgBoard board = new kentProgBoard();
 
     // Set shooter power to match TeleOp (0.385)
-    private static final double AUTO_SHOOTER_POWER = 0.386;
+    private static final double AUTO_SHOOTER_POWER = 0.405;
 
     // Drive Wheel Diameter (96mm goBILDA mecanum wheels)
     private static final double WHEEL_DIAMETER_MM = 96.0;
@@ -48,25 +48,22 @@ public class EncoderRunAuto extends LinearOpMode {
                 sleep(15);
             }
 
-            // 3. Firing Shot 1: Open blocker and run transfer with micro-delay between shots
+            // 3. Firing Shot 1: Open blocker and run continuous transfer
             telemetry.addData("Status", "Firing Shot 1");
             telemetry.update();
             board.transferBlock(0.26);
 
             ElapsedTime fireTimer = new ElapsedTime();
-            while (opModeIsActive() && fireTimer.seconds() < 5.1) {
+            while (opModeIsActive() && fireTimer.seconds() < 3) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.50); // Feed ball
+                    board.transfer(0.50); // Continuous feed power
                     board.intake(0.10);
-                    sleep(200);           // Run feed impulse
-                    board.transfer(0);    // Micro-delay between shots
-                    sleep(100);           // Barely 100ms pause between balls
                 } else {
-                    board.transfer(0);    // Pause if bogged down
+                    board.transfer(0);    // Only pause if flywheel bogs down below 88%
                     board.intake(0);
-                    sleep(15);
                 }
+                sleep(15);
             }
 
             // 4. Stop shooter and transfer completely
@@ -133,7 +130,7 @@ public class EncoderRunAuto extends LinearOpMode {
             moveInchesPID(0.6, 0.0, 0.0, 8.2, 0.02, 1.0);
             board.intake(0);
 
-            // 9. Shot 2: Micro-delay between shots
+            // 9. Shot 2: Continuous Firing
             board.shootPercentageRPM(AUTO_SHOOTER_POWER);
 
             ElapsedTime shootTimer = new ElapsedTime();
@@ -150,19 +147,16 @@ public class EncoderRunAuto extends LinearOpMode {
             board.transferBlock(0.26);
 
             ElapsedTime fireTimer2 = new ElapsedTime();
-            while (opModeIsActive() && fireTimer2.seconds() < 5.1) {
+            while (opModeIsActive() && fireTimer2.seconds() < 3) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.50); // Feed ball
+                    board.transfer(0.50); // Continuous feed power
                     board.intake(0.25);
-                    sleep(200);           // Run feed impulse
-                    board.transfer(0);    // Micro-delay between shots
-                    sleep(100);           // Barely 100ms pause between balls
                 } else {
-                    board.transfer(0);    // Pause if bogged down
+                    board.transfer(0);    // Only pause if flywheel bogs down below 88%
                     board.intake(0);
-                    sleep(15);
                 }
+                sleep(15);
             }
 
             board.transfer(0);
@@ -182,7 +176,6 @@ public class EncoderRunAuto extends LinearOpMode {
             moveInchesPID(-0.5, 0.0, 0.0, 45.0, 0.02, 4.25);
             sleep(200);
             moveInchesPID(-0.5, 0.3, 0.0, 32.0, 0.02, 4.0);
-            //sleep(200);
 
             telemetry.addData("Status", "Finished");
             telemetry.update();
