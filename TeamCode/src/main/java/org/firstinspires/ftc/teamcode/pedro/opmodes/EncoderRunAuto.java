@@ -57,7 +57,7 @@ public class EncoderRunAuto extends LinearOpMode {
             while (opModeIsActive() && fireTimer.seconds() < 3) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.50); // Continuous feed power
+                    board.transfer(0.75); // Continuous feed power at 75%
                     board.intake(0.10);
                 } else {
                     board.transfer(0);    // Only pause if flywheel bogs down below 88%
@@ -150,7 +150,7 @@ public class EncoderRunAuto extends LinearOpMode {
             while (opModeIsActive() && fireTimer2.seconds() < 3) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.50); // Continuous feed power
+                    board.transfer(0.75); // Continuous feed power at 75%
                     board.intake(0.25);
                 } else {
                     board.transfer(0);    // Only pause if flywheel bogs down below 88%

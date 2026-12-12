@@ -57,7 +57,7 @@ public class SingleCyclePark extends LinearOpMode {
             while (opModeIsActive() && fireTimer.seconds() < 1.6) {
                 double actualRPM = board.getShooterRPM();
                 if (actualRPM >= (targetRPM * 0.88)) {
-                    board.transfer(0.35); // Smooth continuous transfer power
+                    board.transfer(0.75); // Continuous transfer power at 75%
                     board.intake(0.10);
                 } else {
                     board.transfer(0);    // Only pause if severely bogged down

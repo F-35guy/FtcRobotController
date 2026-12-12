@@ -61,7 +61,7 @@ public class MotorGamePadOpMode extends OpMode {
             //board.transferBlock(.5);
             board.intake(.6);
             if(shooterOn) {
-                board.transfer(.5);
+                board.transfer(0.75);
                 board.transferBlock(.26);
             }
         } else {

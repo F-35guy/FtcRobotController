@@ -53,7 +53,7 @@ public class PedroAutonomous extends LinearOpMode {
             }
 
             // Initial transfer / score action
-            board.transfer(0.25);
+            board.transfer(0.75);
             board.transferBlock(0.26);
             sleep(800);
             board.transfer(0);
@@ -101,7 +101,7 @@ public class PedroAutonomous extends LinearOpMode {
             // ==========================================
             board.shoot(0.465); // Spin up shooter
             sleep(500); // Give shooter time to spin up
-            board.transfer(0.25);
+            board.transfer(0.75);
             board.transferBlock(0.26);
             sleep(800);
             board.transfer(0);

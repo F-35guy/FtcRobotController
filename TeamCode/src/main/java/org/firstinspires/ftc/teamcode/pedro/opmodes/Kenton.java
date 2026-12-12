@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.pedro.opmodes;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.mechanisms.kentProgBoard;
 
@@ -11,19 +10,14 @@ import java.util.Locale;
 /**
  * Main TeleOp OpMode for Driver Control.
  * Controls Mecanum Drivetrain with auto 50% power scaling when shooter is active,
- * Dual-Mode Shooter (Power vs RPM PID Control), and instant RPM-Gated Transfer feeding.
+ * RPM PID Shooter Control, and instant RPM-Gated Transfer feeding.
  */
 @TeleOp(name = "Kenton TeleOp", group = "TeleOp")
 public class Kenton extends OpMode {
 
     kentProgBoard board = new kentProgBoard();
-    private final ElapsedTime transferTimer = new ElapsedTime();
 
-    // Transfer cycle timing (in seconds) - used strictly for power-based feeding
-    private static final double CYCLE_RUN_TIME = 1.0;
-    private static final double CYCLE_PAUSE_TIME = 0.25;
-
-    // Shooter Target Power: 37.5% (0.375 * 6000 RPM = 2250 RPM)
+    // Shooter Target Power: 39.5% (0.395 * 6000 RPM = 2370 RPM)
     double SHOOTER_POWER = 0.395;
 
     // RPM shooter settings (goBILDA 6000 RPM 1:1 motor)
@@ -33,8 +27,6 @@ public class Kenton extends OpMode {
     // Button state trackers for toggle buttons
     boolean lastA = false;
     boolean shooterOn = false;
-    boolean lastDpadDown = false;
-    boolean rpmShooterOn = false;
     boolean lastRightStickButton = false;
     boolean halfSpeed = false;
 
@@ -43,12 +35,9 @@ public class Kenton extends OpMode {
         board.init(hardwareMap);
 
         shooterOn = false;
-        rpmShooterOn = false;
         halfSpeed = false;
         lastA = false;
-        lastDpadDown = false;
         lastRightStickButton = false;
-        transferTimer.reset();
 
         board.stopShooter();
 
@@ -60,43 +49,28 @@ public class Kenton extends OpMode {
     public void loop() {
 
         // ====================================
-        // 1. SHOOTER CONTROLS
+        // 1. SHOOTER CONTROLS (RPM PID CONTROL)
         // ====================================
-        boolean currentA = gamepad2.a;
-        boolean currentDpadDown = gamepad2.dpad_down;
+        boolean currentA = gamepad2.a || gamepad2.dpad_down;
 
-        // Press Gamepad 2 A to toggle Power Shooter ON/OFF
+        // Press Gamepad 2 A or D-Pad Down to toggle Shooter ON/OFF
         if (currentA && !lastA) {
             shooterOn = !shooterOn;
-            if (shooterOn) {
-                rpmShooterOn = false; // Disable RPM mode if Power mode activated
-            }
         }
         lastA = currentA;
-
-        // Press Gamepad 2 D-Pad Down to toggle RPM Target Shooter ON/OFF
-        if (currentDpadDown && !lastDpadDown) {
-            rpmShooterOn = !rpmShooterOn;
-            if (rpmShooterOn) {
-                shooterOn = false; // Disable Power mode if RPM mode activated
-            }
-        }
-        lastDpadDown = currentDpadDown;
 
         // Target RPM calculated as percentage of MAX_MOTOR_RPM
         double targetRPM = SHOOTER_POWER * MAX_MOTOR_RPM;
         double actualRPM = board.getShooterRPM();
 
-        if (rpmShooterOn) {
+        if (shooterOn) {
             board.shootRPM(targetRPM);
-        } else if (shooterOn) {
-            board.shootPower(SHOOTER_POWER);
         } else {
             board.stopShooter();
         }
 
         // Active state check for auto drive speed scaling
-        boolean isShooterActive = shooterOn || rpmShooterOn;
+        boolean isShooterActive = shooterOn;
 
         // ====================================
         // 2. DRIVE CONTROLS
@@ -109,7 +83,7 @@ public class Kenton extends OpMode {
         }
         lastRightStickButton = currentRightStickButton;
 
-        // Drive power drops to 50% (0.5) if manual half speed is toggled OR if shooter is active in either mode
+        // Drive power drops to 50% (0.5) if manual half speed is toggled OR if shooter is active
         double driveScale = (halfSpeed || isShooterActive) ? 0.5 : 1.0;
         double strafe = -gamepad1.right_stick_x * driveScale;
         double turn = -gamepad1.left_stick_x * driveScale;
@@ -132,20 +106,16 @@ public class Kenton extends OpMode {
         double transferPower = 0.0;
         double blockerPosition = 0.0;
 
-        if (!feed) {
-            transferTimer.reset();
-        }
-
-        // Check if shooter is ready (>= 92% of target RPM in RPM mode, or always ready in Power mode)
+        // Check if shooter is ready (>= 96.5% of target RPM)
         double minRpmThreshold = targetRPM * (1.0 - RPM_TOLERANCE_PERCENT);
-        boolean readyToShoot = (!rpmShooterOn) || (actualRPM >= minRpmThreshold);
+        boolean readyToShoot = shooterOn && (actualRPM >= minRpmThreshold);
 
-        // Feeding: Bumper or X held while either shooter mode is ON
+        // Feeding: Bumper or X held while shooter is ON and at target RPM
         if (feed && isShooterActive) {
             blockerPosition = 0.26; // Open blocker immediately when feed button is held
 
             if (readyToShoot) {
-                transferPower = 0.45; // Fast crisp transfer feed
+                transferPower = 0.75; // Fast crisp transfer feed at 75%
                 intakePower = 0.20;
             }
         }
@@ -159,7 +129,7 @@ public class Kenton extends OpMode {
         }
         // Manual transfer override: Gamepad 2 D-Pad Left
         else if (gamepad2.dpad_left) {
-            transferPower = 0.35;
+            transferPower = 0.75;
         }
 
         board.intake(intakePower);
@@ -171,14 +141,13 @@ public class Kenton extends OpMode {
         // ====================================
         telemetry.addData("Drive Power Scale", (driveScale * 100) + "%" + (isShooterActive ? " (Shooter Active Auto-50%)" : ""));
         telemetry.addData("Manual Half Speed", halfSpeed ? "YES" : "NO");
-        telemetry.addData("Power Shooter (A)", shooterOn ? "ON" : "OFF");
-        telemetry.addData("RPM Shooter (D-Pad Down)", rpmShooterOn ? "ON" : "OFF");
+        telemetry.addData("Shooter (RPM Control)", shooterOn ? "ON" : "OFF");
         telemetry.addData("Target RPM", targetRPM);
         telemetry.addData("Actual Shooter RPM", String.format(Locale.US, "%.0f RPM", actualRPM));
-        telemetry.addData("Shooter Ready (>= 92%)", readyToShoot ? "YES - INSTANT FEED" : "NO - SPINNING UP");
+        telemetry.addData("Shooter Ready (>= 96.5%)", readyToShoot ? "YES - FEEDING" : "NO - SPINNING UP");
 
         if (feed && isShooterActive) {
-            telemetry.addData("Transfer State", readyToShoot ? "FEEDING (INSTANT)" : "WAITING FOR RPM");
+            telemetry.addData("Transfer State", readyToShoot ? "FEEDING (75%)" : "WAITING FOR RPM");
         } else {
             telemetry.addData("Transfer State", "IDLE");
         }
