@@ -83,7 +83,7 @@ public class EncoderRunAuto extends LinearOpMode {
             board.intake(0);
 
             // Move 8.0 inches backward (-0.5 power) holding 0.0° heading
-            moveInchesPID(-0.5, 0.0, 0.0, 8.0, 0.02, 1.5);
+            moveInchesPID(-0.5, 0.2, 0.0, 8.0, 0.02, 1.5);
 
             // 6. Turn Left to 90° using IMU
             telemetry.addData("Status", "Turning Left (Target 90°)");
@@ -108,11 +108,11 @@ public class EncoderRunAuto extends LinearOpMode {
 
             // Drive 50 inches with intake running at 0.45 power
             board.intake(0.45);
-            moveInchesPID(-0.65, 0.35, 90.0, 65.0, 0.03, 4.0);
+            moveInchesPID(-0.65, 0.35, 90.0, 69.0, 0.03, 4.0);
 
             // Drive reverse 50 inches with intake running at 0.15 power
             board.intake(0.15);
-            moveInchesPID(0.65, -0.25, 90.0, 62.0, 0.02, 4.0);
+            moveInchesPID(0.65, -0.25, 90.0, 66.0, 0.02, 4.0);
             board.intake(0);
 
             // Turn back to 0° heading
@@ -127,7 +127,7 @@ public class EncoderRunAuto extends LinearOpMode {
 
             // Drive 8.2 inches forward holding 0.0° heading
             board.intake(0.10);
-            moveInchesPID(0.6, 0.0, 0.0, 8.2, 0.02, 1.0);
+            moveInchesPID(0.6, 0.0, 0.0, 9, 0.02, 1.0);
             board.intake(0);
 
             // 9. Shot 2: Continuous Firing
@@ -175,7 +175,7 @@ public class EncoderRunAuto extends LinearOpMode {
             sleep(200);
             moveInchesPID(-0.5, 0.0, 0.0, 45.0, 0.02, 4.25);
             sleep(200);
-            moveInchesPID(-0.5, 0.3, 0.0, 32.0, 0.02, 4.0);
+            moveInchesPID(-0.5, 0.3, 0.0, 32.5, 0.02, 4.0);
 
             telemetry.addData("Status", "Finished");
             telemetry.update();
